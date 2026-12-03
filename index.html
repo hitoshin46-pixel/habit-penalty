@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>習慣罰金ノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: phone-first. A glass tab bar floats at the bottom; each tab is a stack of frosted panels over a soft colour field. */
+:root{
+  --bg-a:#dbe8ff;
+  --bg-b:#ffe3ee;
+  --blob-1:#5aa2ff;
+  --blob-2:#ff7aa8;
+  --blob-3:#ffd27a;
+  --ink:#14203a;
+  --muted:#52607e;
+  --glass-top:rgba(255,255,255,.62);
+  --glass-bot:rgba(255,255,255,.28);
+  --glass-edge:rgba(255,255,255,.75);
+  --glass-shadow:rgba(40,60,110,.20);
+  --track:rgba(20,32,58,.10);
+  --hit-a:#2f6bff;--hit-b:#17b6ff;
+  --har-a:#ff4f8b;--har-b:#ff8f5c;
+  --good-bg:rgba(30,160,100,.18);--good:#0c6b41;
+  --bad-bg:rgba(230,60,60,.18);--bad:#a3151b;
+  --wait-bg:rgba(230,170,20,.22);--wait:#6a4d00;
+  --font-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  --font-num:"Outfit","Zen Maru Gothic",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg-a:#0b1226;--bg-b:#1d0f20;--blob-1:#2c5bd6;--blob-2:#c2306a;--blob-3:#9a6a12;
+    --ink:#eef2ff;--muted:#a6b1cf;
+    --glass-top:rgba(255,255,255,.17);--glass-bot:rgba(255,255,255,.06);--glass-edge:rgba(255,255,255,.28);--glass-shadow:rgba(0,0,0,.45);
+    --track:rgba(255,255,255,.14);
+    --good-bg:rgba(80,220,150,.20);--good:#8ff0bb;--bad-bg:rgba(255,100,100,.22);--bad:#ffaaa5;--wait-bg:rgba(255,205,70,.22);--wait:#ffe08a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg-a:#0b1226;--bg-b:#1d0f20;--blob-1:#2c5bd6;--blob-2:#c2306a;--blob-3:#9a6a12;
+  --ink:#eef2ff;--muted:#a6b1cf;
+  --glass-top:rgba(255,255,255,.17);--glass-bot:rgba(255,255,255,.06);--glass-edge:rgba(255,255,255,.28);--glass-shadow:rgba(0,0,0,.45);
+  --track:rgba(255,255,255,.14);
+  --good-bg:rgba(80,220,150,.20);--good:#8ff0bb;--bad-bg:rgba(255,100,100,.22);--bad:#ffaaa5;--wait-bg:rgba(255,205,70,.22);--wait:#ffe08a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(160deg,var(--bg-a),var(--bg-b));background-attachment:fixed;color:var(--ink);font-family:var(--font-body);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.field i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75}
+.field i:nth-child(1){width:60vmax;height:60vmax;max-width:520px;max-height:520px;background:var(--blob-1);top:-12%;left:-20%}
+.field i:nth-child(2){width:52vmax;height:52vmax;max-width:460px;max-height:460px;background:var(--blob-2);top:34%;right:-24%}
+.field i:nth-child(3){width:44vmax;height:44vmax;max-width:400px;max-height:400px;background:var(--blob-3);bottom:-12%;left:8%;opacity:.55}
+
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 112px);display:flex;flex-direction:column;gap:14px}
+.glass{
+  background:linear-gradient(145deg,var(--glass-top),var(--glass-bot));
+  -webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) saturate(185%);
+  border:1px solid var(--glass-edge);border-radius:26px;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),0 14px 34px -12px var(--glass-shadow);
+}
+h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.02em}
+h2{font-size:16px;font-weight:700;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sub{font-size:13px;color:var(--muted);margin:2px 0 0}
+.view[hidden]{display:none}
+.view{display:flex;flex-direction:column;gap:14px}
+
+.weeknav{display:flex;align-items:center;justify-content:space-between;padding:6px}
+.weeknav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--glass-edge);background:linear-gradient(145deg,var(--glass-top),var(--glass-bot));color:var(--ink);font-size:22px;font-family:inherit;cursor:pointer}
+.weeknav button:disabled{opacity:.35}
+.weeknav .wk{text-align:center;line-height:1.3}
+.weeknav .wk b{font-family:var(--font-num);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.weeknav .wk span{display:block;font-size:12px;color:var(--muted)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{padding:14px 16px;display:flex;flex-direction:column;gap:0}
+.tile .l{font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:6px}
+.tile .v{font-family:var(--font-num);font-weight:800;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}
+.v.zero{color:var(--muted)}.v.owed{color:var(--bad)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.hit{background:linear-gradient(135deg,var(--hit-a),var(--hit-b))}
+.dot.har{background:linear-gradient(135deg,var(--har-a),var(--har-b))}
+
+.person{padding:16px;display:flex;flex-direction:column;gap:16px}
+.person h2{display:flex;align-items:center;gap:8px}
+.habit{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:20px;border:1px solid transparent;transition:background .3s,box-shadow .3s}
+.person{gap:6px}
+.person h2{padding:0 4px 6px}
+.hh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hn{font-weight:700;font-size:15px;line-height:1.4}
+.hr{font-size:12px;color:var(--muted)}
+.pill{flex:none;font-size:12px;font-weight:700;padding:3px 11px;border-radius:999px;white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.wait{background:var(--wait-bg);color:var(--wait)}
+.meter{display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:10px;border-radius:6px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .25s}
+.cnt{font-family:var(--font-num);font-weight:700;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.chip{appearance:none;border:1px solid var(--glass-edge);background:linear-gradient(145deg,var(--glass-top),var(--glass-bot));color:var(--muted);font-family:var(--font-body);font-weight:700;font-size:14px;border-radius:14px;min-height:50px;padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;cursor:pointer;min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.chip small{font-family:var(--font-num);font-size:11px;font-weight:500;opacity:.8}
+.chip.today{border-color:var(--ink)}
+.chip:disabled{opacity:.38;cursor:default}
+.hit-card .chip[aria-pressed="true"]{background:linear-gradient(145deg,var(--hit-b),var(--hit-a));color:#fff;border-color:rgba(255,255,255,.7);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 6px 16px -4px var(--hit-a)}
+.har-card .chip[aria-pressed="true"]{background:linear-gradient(145deg,var(--har-b),var(--har-a));color:#fff;border-color:rgba(255,255,255,.7);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 6px 16px -4px var(--har-a)}
+.hint{font-size:12.5px;color:var(--muted);min-height:19px}
+.hint b{color:var(--bad)}
+
+/* achieved: gold glow */
+.habit.win{background:linear-gradient(145deg,rgba(255,238,170,.62),rgba(255,190,225,.32));border-color:rgba(255,214,110,.9);box-shadow:0 0 28px -6px rgba(255,185,50,.75),inset 0 1.5px 0 rgba(255,255,255,.7)}
+:root[data-theme="dark"] .habit.win{background:linear-gradient(145deg,rgba(255,214,100,.26),rgba(255,120,190,.14))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .habit.win{background:linear-gradient(145deg,rgba(255,214,100,.26),rgba(255,120,190,.14))}}
+.habit.win .bar i{background:linear-gradient(90deg,#ffd35a,#ff7ac3,#7ab8ff,#ffd35a)!important;background-size:200% 100%;animation:shine 2.4s linear infinite}
+.habit.win .cnt{color:#b87400}
+:root[data-theme="dark"] .habit.win .cnt{color:#ffd35a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .habit.win .cnt{color:#ffd35a}}
+.pill.gold{background:linear-gradient(120deg,#ffd35a,#ff9ccf);color:#5a2a00}
+.chip.bonus[aria-pressed="true"]{background:linear-gradient(135deg,#ffd35a,#ff7ac3 55%,#7ab8ff)!important;background-size:160% 160%;animation:shine 3s linear infinite;color:#fff!important;text-shadow:0 1px 3px rgba(90,30,70,.5);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 0 16px -2px #ffb23a!important}
+@keyframes shine{from{background-position:0 50%}to{background-position:200% 50%}}
+
+/* penalty: dark mood */
+.habit.penalty{color:#f6e9ee;background:linear-gradient(150deg,rgba(14,8,22,.9),rgba(70,10,28,.82));border-color:rgba(255,92,108,.55);box-shadow:0 0 30px -6px rgba(255,50,80,.65),inset 0 1px 0 rgba(255,255,255,.12)}
+.habit.penalty .hr,.habit.penalty .hint{color:#c9aab5}
+.habit.penalty .hint b{color:#ff8a94}
+.habit.penalty .pill.bad{background:rgba(255,80,96,.3);color:#ffc2c8}
+.habit.penalty .bar{background:rgba(255,255,255,.14)}
+.habit.penalty .cnt{color:#ff9aa4}
+.habit.penalty .chip{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border-color:rgba(255,255,255,.16);color:#a58f9a;box-shadow:none}
+.habit.penalty .chip[aria-pressed="true"]{background:linear-gradient(145deg,#4a4256,#2a2434);color:#fff;border-color:rgba(255,255,255,.3)}
+.habit.penalty .chip.over[aria-pressed="true"]{background:linear-gradient(145deg,#ff3b55,#7a0b24)!important;border-color:rgba(255,140,150,.8);box-shadow:0 0 16px -2px #ff2e4d!important;color:#fff!important}
+.habit.penalty .chip.today{border-color:#ffb0b8}
+
+/* history */
+.hero{padding:22px 20px;text-align:center}
+.hero .l{font-size:13px;color:var(--muted);font-weight:500}
+.hero .v{font-family:var(--font-num);font-weight:800;font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero .s{font-size:13px;color:var(--muted)}
+.chart{padding:16px}
+.plot{display:flex;align-items:flex-end;gap:10px;height:170px;margin-top:14px;padding-bottom:0}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;min-width:0}
+.col .stack{width:100%;max-width:44px;display:flex;flex-direction:column-reverse;justify-content:flex-start;border-radius:10px;overflow:hidden;background:var(--track);min-height:4px}
+.col .stack i{display:block;width:100%}
+.col .stack i.h{background:linear-gradient(180deg,var(--hit-b),var(--hit-a))}
+.col .stack i.r{background:linear-gradient(180deg,var(--har-b),var(--har-a))}
+.col .amt{font-family:var(--font-num);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.axis{display:flex;gap:10px;margin-top:6px}
+.axis span{flex:1;text-align:center;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.log{padding:6px}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;padding:12px 12px;background:none;border:0;border-radius:18px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.row+.row{border-top:1px solid var(--track);border-radius:0}
+.row .d{font-family:var(--font-num);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.row .n{font-size:12.5px;color:var(--muted);margin-top:2px}
+.row .n b{color:var(--bad);font-weight:700}
+.row .y{font-family:var(--font-num);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .y.zero{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);text-align:center;padding:0 8px}
+
+/* tab bar */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5;display:flex;gap:4px;padding:6px;border-radius:999px;width:min(320px,calc(100% - 32px))}
+.tabs button{flex:1;appearance:none;border:1px solid transparent;background:none;color:var(--muted);font-family:var(--font-body);font-weight:700;font-size:14px;border-radius:999px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.tabs button svg{width:20px;height:20px}
+.tabs button[aria-selected="true"]{color:var(--ink);background:linear-gradient(145deg,rgba(255,255,255,.7),rgba(255,255,255,.22));border-color:var(--glass-edge);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 6px 16px -6px var(--glass-shadow)}
+:root[data-theme="dark"] .tabs button[aria-selected="true"]{background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.08))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tabs button[aria-selected="true"]{background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.08))}}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass{background:var(--bg-a)}
+}
+</style>
+</head>
+<body>
+<div class="field" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main class="app">
+  <header class="top">
+    <div>
+      <h1>習慣罰金ノート</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+  </header>
+
+  <section class="view" id="view-week">
+    <div class="glass weeknav">
+      <button type="button" id="prev" aria-label="前の週">&#8249;</button>
+      <div class="wk"><b id="wk-range"></b><span id="wk-tag"></span></div>
+      <button type="button" id="next" aria-label="次の週">&#8250;</button>
+    </div>
+    <div class="tiles">
+      <div class="glass tile"><span class="l"><i class="dot hit"></i>Hitoshi</span><span class="v" id="t-hit">¥0</span></div>
+      <div class="glass tile"><span class="l"><i class="dot har"></i>Haruka</span><span class="v" id="t-har">¥0</span></div>
+    </div>
+    <div id="people" style="display:flex;flex-direction:column;gap:14px"></div>
+    <p class="note">サンプルデータです。日付をタップするとチェックが付きます。</p>
+  </section>
+
+  <section class="view" id="view-log" hidden>
+    <div class="glass hero">
+      <div class="l">ふたりの累計の罰金</div>
+      <div class="v" id="h-sum">¥0</div>
+      <div class="s" id="h-sub"></div>
+    </div>
+    <div class="tiles">
+      <div class="glass tile"><span class="l"><i class="dot hit"></i>Hitoshi</span><span class="v" id="c-hit">¥0</span><span class="hr" id="c-hit-n"></span></div>
+      <div class="glass tile"><span class="l"><i class="dot har"></i>Haruka</span><span class="v" id="c-har">¥0</span><span class="hr" id="c-har-n"></span></div>
+    </div>
+    <div class="glass chart">
+      <h2>週ごとの罰金</h2>
+      <div class="plot" id="plot"></div>
+      <div class="axis" id="axis"></div>
+      <div class="legend"><span><i class="dot hit"></i>Hitoshi</span><span><i class="dot har"></i>Haruka</span></div>
+    </div>
+    <div class="glass log" id="log"></div>
+  </section>
+</main>
+
+<nav class="glass tabs" role="tablist" aria-label="画面の切り替え">
+  <button type="button" role="tab" id="tab-week" aria-selected="true" aria-controls="view-week">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>今週
+  </button>
+  <button type="button" role="tab" id="tab-log" aria-selected="false" aria-controls="view-log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>記録
+  </button>
+</nav>
+
+<script>
+(function(){
+  var FEE = 1000;
+  var DOW = ["月","火","水","木","金","土","日"];
+  var START = new Date(2026, 10, 2);   // 11/2(月)
+  var CUR = 4, TODAY = 3;             // 今週は5週目、今日は木曜
+  var shown = CUR;
+
+  // サンプル: 各週 [ランニング or 水泳, プランク, 外食, 8000歩]
+  var DATA = [
+    [[1,0,1,0,1,0,0],[1,1,1,1,1,0,0],[0,1,0,0,1,0,0],[1,1,1,0,1,1,0]],
+    [[1,0,0,1,0,0,0],[1,1,1,1,0,1,1],[1,0,1,0,0,1,0],[1,1,1,1,1,0,0]],
+    [[1,0,1,0,1,0,0],[1,1,0,1,1,0,0],[0,1,0,0,0,1,0],[1,0,1,1,1,1,0]],
+    [[1,1,0,1,0,0,0],[1,1,1,1,1,1,0],[1,0,0,0,1,0,0],[1,1,0,1,0,0,0]],
+    [[1,0,1,0,0,0,0],[1,1,1,1,0,0,0],[1,1,0,1,0,0,0],[1,1,0,1,0,0,0]]
+  ];
+  var PEOPLE = [
+    {id:"hit", name:"Hitoshi", cls:"hit-card", habits:[
+      {name:"ランニング or 水泳", goal:3, mode:"min"},
+      {name:"プランク 30秒", goal:5, mode:"min"}]},
+    {id:"har", name:"Haruka", cls:"har-card", habits:[
+      {name:"外食 or テイクアウト", goal:2, mode:"max"},
+      {name:"8000歩 歩く", goal:5, mode:"min"}]}
+  ];
+
+  function fmt(d){ return (d.getMonth()+1) + "/" + d.getDate(); }
+  function weekStart(w){ return new Date(START.getFullYear(), START.getMonth(), START.getDate() + 7*w); }
+  function sum(a){ return a.reduce(function(x,y){return x+y;},0); }
+  function yen(n){ return "¥" + n.toLocaleString("ja-JP"); }
+
+  function status(h, days, w){
+    var c = sum(days), over = w < CUR;
+    var left = (w === CUR) ? 6 - TODAY : (over ? 0 : 7);
+    if(h.mode === "min"){
+      if(c >= h.goal) return {k:"good", t:c > h.goal ? "達成 +"+(c-h.goal) : "達成", fee:0, win:true, hint:c > h.goal ? "目標を"+(c-h.goal)+"回超えました。すごい。" : "今週はクリア。もっと押してもOK。"};
+      if(over) return {k:"bad", t:"未達 "+yen(FEE), fee:FEE, hint:"目標まであと"+(h.goal-c)+"回足りませんでした。"};
+      var need = h.goal - c;
+      var canDo = left + (w === CUR && !days[TODAY] ? 1 : 0);
+      if(need > canDo) return {k:"bad", t:"未達の見込み", fee:0, hint:"あと<b>"+need+"回</b>必要。残り日数が足りません。"};
+      return {k:"wait", t:"進行中", fee:0, hint:"あと"+need+"回で達成。"};
+    }
+    if(c > h.goal) return {k:"bad", t:"オーバー "+yen(FEE), fee:FEE, hint:"<b>"+h.goal+"回まで</b>のところ"+c+"回。罰金が確定。"};
+    if(over) return {k:"good", t:"守れた", fee:0, hint:""};
+    if(c === h.goal) return {k:"wait", t:"もう限度", fee:0, hint:"次にしたらオーバーで"+yen(FEE)+"です。"};
+    return {k:"wait", t:"セーフ", fee:0, hint:"あと"+(h.goal-c)+"回までOK。"};
+  }
+  function weekFees(w){
+    var out = {hit:0, har:0, fails:[]};
+    PEOPLE.forEach(function(p, pi){
+      p.habits.forEach(function(h, hi){
+        var s = status(h, DATA[w][pi*2+hi], w);
+        out[p.id] += s.fee;
+        if(s.fee) out.fails.push(p.name + " " + h.name.split(" ")[0]);
+      });
+    });
+    return out;
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  $("sub").textContent = "守れなかったら1回" + yen(FEE);
+
+  function renderWeek(){
+    var w = shown, ws = weekStart(w), we = weekStart(w); we.setDate(we.getDate()+6);
+    $("wk-range").textContent = fmt(ws) + " - " + fmt(we);
+    $("wk-tag").textContent = w === CUR ? "今週" : (w < CUR ? (CUR - w) + "週前" : "来週");
+    $("prev").disabled = w === 0;
+    $("next").disabled = w === CUR;
+    var root = $("people"); root.innerHTML = "";
+    var fees = {hit:0, har:0};
+    PEOPLE.forEach(function(p, pi){
+      var card = document.createElement("article");
+      card.className = "glass person " + p.cls;
+      card.innerHTML = '<h2><i class="dot '+p.id+'"></i>'+p.name+'</h2>';
+      p.habits.forEach(function(h, hi){
+        var days = DATA[w][pi*2+hi];
+        var s = status(h, days, w); fees[p.id] += s.fee;
+        var c = sum(days), pct = Math.min(100, Math.round(c / h.goal * 100));
+        var grad = (h.mode === "max" && c > h.goal) ? "linear-gradient(90deg,#ff6a5c,#d92b3a)"
+          : "linear-gradient(90deg,var(--"+p.id+"-b),var(--"+p.id+"-a))";
+        var el = document.createElement("div"); el.className = "habit" + (s.fee ? " penalty" : "") + (s.win ? " win" : "");
+        el.innerHTML = '<div class="hh"><div><div class="hn">'+h.name+'</div><div class="hr">週'+h.goal+'回'+(h.mode==="max"?"まで":"以上")+'</div></div><span class="pill '+(s.win && c > h.goal ? "gold" : s.k)+'">'+s.t+'</span></div>'+
+          '<div class="meter"><div class="bar"><i style="width:'+pct+'%;background:'+grad+'"></i></div><span class="cnt">'+c+' / '+h.goal+'</span></div>';
+        var row = document.createElement("div"); row.className = "days";
+        var rank = 0;
+        DOW.forEach(function(d, di){
+          var b = document.createElement("button");
+          b.type = "button";
+          if(days[di]) rank++;
+          var beyond = days[di] && rank > h.goal;
+          b.className = "chip" + (w === CUR && di === TODAY ? " today" : "") + (beyond ? (h.mode === "max" ? " over" : " bonus") : "");
+          b.setAttribute("aria-pressed", days[di] ? "true" : "false");
+          b.setAttribute("aria-label", p.name+" "+h.name+" "+d+"曜日");
+          b.disabled = w === CUR && di > TODAY;
+          var dt = weekStart(w); dt.setDate(dt.getDate()+di);
+          b.innerHTML = d + "<small>" + dt.getDate() + "</small>";
+          b.addEventListener("click", function(){
+            days[di] = days[di] ? 0 : 1;
+            var n = sum(days);
+            renderAll();
+            var again = $("people").querySelectorAll(".person")[pi].querySelectorAll(".habit")[hi].querySelectorAll(".chip")[di];
+            if(again){
+              again.focus();
+              if(days[di]){
+                if(h.mode === "min" && n > h.goal) burst(again, 2);
+                else if(h.mode === "min" && n === h.goal) burst(again, 1);
+                else if(h.mode === "max" && n > h.goal) burst(again, 0);
+              }
+            }
+          });
+          row.appendChild(b);
+        });
+        el.appendChild(row);
+        var hint = document.createElement("div"); hint.className = "hint"; hint.innerHTML = s.hint;
+        el.appendChild(hint);
+        card.appendChild(el);
+      });
+      root.appendChild(card);
+    });
+    tile("t-hit", fees.hit); tile("t-har", fees.har);
+  }
+  function tile(id, n){ var e = $(id); e.textContent = yen(n); e.className = "v " + (n > 0 ? "owed" : "zero"); }
+
+  function renderLog(){
+    var all = [], th = 0, tr = 0, fh = 0, fr = 0, max = FEE;
+    for(var w = 0; w <= CUR; w++){
+      var f = weekFees(w); all.push(f);
+      th += f.hit; tr += f.har; fh += f.hit / FEE; fr += f.har / FEE;
+      max = Math.max(max, f.hit + f.har);
+    }
+    $("h-sum").textContent = yen(th + tr);
+    $("h-sub").textContent = (CUR + 1) + "週間 / 失敗 " + (fh + fr) + "回";
+    $("c-hit").textContent = yen(th); $("c-har").textContent = yen(tr);
+    $("c-hit-n").textContent = "失敗 " + fh + "回"; $("c-har-n").textContent = "失敗 " + fr + "回";
+
+    var plot = $("plot"), axis = $("axis"); plot.innerHTML = ""; axis.innerHTML = "";
+    var H = 118;
+    all.forEach(function(f, w){
+      var col = document.createElement("div"); col.className = "col";
+      var t = f.hit + f.har;
+      col.innerHTML = '<span class="amt">'+(t ? yen(t) : "-")+'</span><div class="stack" style="height:'+Math.max(4, Math.round(t / max * H))+'px">'+
+        (f.hit ? '<i class="h" style="height:'+Math.round(f.hit / max * H)+'px"></i>' : "")+
+        (f.har ? '<i class="r" style="height:'+Math.round(f.har / max * H)+'px"></i>' : "")+'</div>';
+      plot.appendChild(col);
+      var a = document.createElement("span"); a.textContent = fmt(weekStart(w)); axis.appendChild(a);
+    });
+
+    var log = $("log"); log.innerHTML = "";
+    for(var i = CUR; i >= 0; i--){
+      (function(i){
+        var f = all[i], t = f.hit + f.har, we = weekStart(i); we.setDate(we.getDate()+6);
+        var b = document.createElement("button"); b.type = "button"; b.className = "row";
+        b.innerHTML = '<div><div class="d">'+fmt(weekStart(i))+' - '+fmt(we)+(i === CUR ? "(今週)" : "")+'</div>'+
+          '<div class="n">'+(t ? '<b>'+f.fails.join(" / ")+'</b>' : (i === CUR ? "ここまで失敗なし" : "全員達成"))+'</div></div>'+
+          '<div class="y'+(t ? "" : " zero")+'">'+yen(t)+'</div>';
+        b.addEventListener("click", function(){ shown = i; select("week"); });
+        log.appendChild(b);
+      })(i);
+    }
+  }
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function burst(el, level){
+    if(reduce || !el.animate) return;
+    var r = el.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+    if(level === 0){
+      el.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(-4px)"},{transform:"translateX(0)"}],{duration:320});
+      return;
+    }
+    el.animate([{transform:"scale(1)"},{transform:"scale(" + (level === 2 ? 1.4 : 1.22) + ")"},{transform:"scale(1)"}],{duration:300,easing:"ease-out"});
+    var colors = level === 2 ? ["#ffd35a","#ff7ac3","#7ab8ff","#8ff0bb","#ffffff"] : ["#ffd35a","#ffffff","#7ab8ff"];
+    var n = level === 2 ? 26 : 12;
+    for(var i = 0; i < n; i++){
+      var s = document.createElement("span"), sz = 5 + Math.random() * 6;
+      s.style.cssText = "position:fixed;left:" + cx + "px;top:" + cy + "px;width:" + sz + "px;height:" + sz * (Math.random() > .5 ? 1 : 2) + "px;border-radius:" + (Math.random() > .5 ? "50%" : "2px") + ";background:" + colors[i % colors.length] + ";pointer-events:none;z-index:50";
+      document.body.appendChild(s);
+      var a = Math.random() * Math.PI * 2, d = (level === 2 ? 70 : 44) + Math.random() * (level === 2 ? 80 : 30);
+      var an = s.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},
+        {transform:"translate(" + Math.cos(a) * d + "px," + (Math.sin(a) * d - 20) + "px) rotate(" + (Math.random() * 540) + "deg) scale(.3)",opacity:0}],
+        {duration:650 + Math.random() * 400,easing:"cubic-bezier(.15,.7,.3,1)"});
+      an.onfinish = (function(node){ return function(){ node.remove(); }; })(s);
+    }
+  }
+  function renderAll(){ renderWeek(); renderLog(); }
+  function select(name){
+    var wk = name === "week";
+    $("view-week").hidden = !wk; $("view-log").hidden = wk;
+    $("tab-week").setAttribute("aria-selected", wk ? "true" : "false");
+    $("tab-log").setAttribute("aria-selected", wk ? "false" : "true");
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+  $("tab-week").addEventListener("click", function(){ select("week"); });
+  $("tab-log").addEventListener("click", function(){ select("log"); });
+  $("prev").addEventListener("click", function(){ if(shown > 0){ shown--; renderAll(); } });
+  $("next").addEventListener("click", function(){ if(shown < CUR){ shown++; renderAll(); } });
+  renderAll();
+})();
+</script>
+</body>
+</html>
